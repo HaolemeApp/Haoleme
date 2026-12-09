@@ -43,6 +43,8 @@ jobs:
       - run: python -m pip install -e .
       - name: Test Windows heartbeat and metrics
         run: python -m unittest tests.test_cli.CliPairingTest.test_windows_process_running_parses_tasklist_csv tests.test_cli.CliPairingTest.test_windows_process_running_returns_false_when_missing tests.test_cli.CliPairingTest.test_windows_heartbeat_pid_recognizes_daemon_command tests.test_cli.CliPairingTest.test_collect_cpu_stats_uses_windows_cim_utilization tests.test_cli.CliPairingTest.test_windows_memory_stats_accepts_numeric_powershell_json tests.test_cli.CliPairingTest.test_metric_failure_does_not_suppress_heartbeat_payload tests.test_cli.CliPairingTest.test_parse_windows_gpu_payload_supports_amd_adapter
+      - name: Test Windows GBK command output
+        run: python -m unittest tests.test_cli.CliPairingTest.test_run_command_with_pipes_preserves_output_after_invalid_gbk_bytes
 
   android:
     name: Android

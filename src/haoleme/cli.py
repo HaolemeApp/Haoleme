@@ -3618,6 +3618,8 @@ def run_command_with_pipes(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            # Keep the locale encoding and escape invalid bytes so readers keep draining both pipes.
+            errors="backslashreplace",
             bufsize=1,
             env=env,
             **subprocess_session_kwargs(),

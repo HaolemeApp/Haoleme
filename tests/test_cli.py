@@ -1047,6 +1047,36 @@ class CliPairingTest(unittest.TestCase):
             run = store.get_run("run-output")
             self.assertEqual(run.output_tail, "hello\n")
 
+    def test_run_command_with_pipes_preserves_output_after_invalid_gbk_bytes(self):
+        payload = "开始\r\n".encode("gbk") + b"invalid: \x8c\r\n" + "结束\r\n".encode("gbk")
+        expected = "开始\ninvalid: \\x8c\n结束\n"
+        script = (
+            f"import sys; sys.stdout.buffer.write({payload!r}); "
+            f"sys.stderr.buffer.write({payload!r})"
+        )
+        command = [sys.executable, "-c", script]
+        popen = subprocess.Popen
+
+        def open_with_gbk(*args, **kwargs):
+            kwargs.setdefault("encoding", "gbk")
+            return popen(*args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                io.TextIOWrapper(io.BytesIO(), encoding="gbk", newline="\n") as stdout, \
+                io.TextIOWrapper(io.BytesIO(), encoding="gbk", newline="\n") as stderr:
+            store = RunStore(Path(tmp) / "runs.db")
+            store.create_run("run-gbk", command, tmp)
+            with patch("haoleme.cli.subprocess.Popen", new=open_with_gbk), \
+                    patch("sys.stdout", stdout), patch("sys.stderr", stderr):
+                result = run_command_with_pipes(command, store, "run-gbk", DummySyncer())
+
+            run = store.get_run("run-gbk")
+            self.assertEqual(result, (0, False))
+            self.assertEqual(run.stdout_tail, expected)
+            self.assertEqual(run.stderr_tail, expected)
+            self.assertEqual(stdout.buffer.getvalue().decode("gbk"), expected)
+            self.assertEqual(stderr.buffer.getvalue().decode("gbk"), expected)
+
     def test_interrupt_watcher_triggers_callback(self):
         class Client:
             def list_pending_interrupts(self):
