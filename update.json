@@ -13,9 +13,9 @@
     "notes": "Aligned bottom navigation and more reliable live command summaries, with WebSocket, SSE, and HTTP fallback retained. / 对齐底部导航并提高实时命令摘要可靠性，继续保留 WebSocket、SSE 与 HTTP 降级。"
   },
   "python": {
-    "version": "0.5.7",
+    "version": "0.5.8",
     "packageUrl": "haoleme",
-    "wheelUrl": "https://github.com/HaolemeApp/Haoleme/releases/download/v1.0.4/update.whl",
-    "notes": "Heartbeat now keeps a /ws/device connection, pushes run diffs about once a second, and pauses HTTP while connected. / heartbeat 保持 /ws/device 长连，约 1 秒推送运行增量，连通时暂停 HTTP 双写。"
+    "wheelUrl": "https://github.com/HaolemeApp/Haoleme/releases/download/cli-v0.5.8/haoleme-0.5.8-py3-none-any.whl",
+    "notes": "Fix Windows command logging when the locale cannot decode output bytes. / 修复 Windows 本地编码无法解码命令输出时后续日志中断的问题。"
   }
 }
